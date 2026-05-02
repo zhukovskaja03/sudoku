@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Sudoku</title>
+<link rel="stylesheet" href="style/style.css">
+<link rel="stylesheet" href="style/dark-style.css">
+
+<script src="js/solver.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/game.js" defer></script>
+
+</head>
+<body>
+
+<div class="top-left-nav">
+  <a href="index.html" class="button active-tool">🎮 Игра</a>
+  <a href="pages/solver.html" class="button">🤖 Решатель</a>
+</div>
+
+<button class="button theme-btn" id="theme-btn" onclick="toggleTheme()">🌙 Темная тема</button>
+
+<h2>Судоку</h2>
+
+<p class="mistakes-display">
+  ⏱ Время: <span id="timer">00:00</span> 
+  <button class="button" id="pause-btn" onclick="togglePause()" >⏸ Пауза</button>
+  &nbsp;|&nbsp; 
+  💔Ошибки: <span id="mistakes-count">0</span> / <span id="max-mistakes">3</span>
+</p>
+
+<div class="main-layout">
+
+  <!-- ЛЕВАЯ ЧАСТЬ -->
+  <div class="game-area">
+    <div id="grid" class="grid"></div>
+    <div id="number-counter" class="counter-panel"></div>
+  </div>
+
+  <div class="side-panel">
+
+    <div class="panel">
+      <h3>Инструменты</h3>
+      <button class="button tool-btn" onclick="eraseCell()">⌫ Стереть</button>
+      <button class="button tool-btn" id="pencil-btn" onclick="togglePencil()">✏️ Карандаш</button>
+      <button class="button tool-btn" onclick="useHint()">💡 Подсказка (<span id="hints-count">0</span>)</button>
+      <button class="button tool-btn" onclick="clearUserInput()">🧹 Очистить</button>
+    </div>
+
+    <div class="panel">
+      <h3>Настройки</h3>
+
+      <select class="button" id="difficulty">
+        <option value="fast">Быстрый (6x6)</option>
+        <option value="easy">Легкий (9x9)</option>
+        <option value="medium" selected>Средний (9x9)</option>
+        <option value="hard">Сложный (9x9)</option>
+        <option value="extreme">Экстрем. (16x16, 1-9, A-G)</option>
+        <option value="ultra">Крайне экстрем. (16x16)</option>
+      </select>
+
+      <select class="button" id="error-mode">
+        <option value="strict">Режим: Анти-угадывание</option>
+        <option value="paper">Режим: Бумажный</option>
+      </select>
+
+      <button class="button tool-btn" onclick="showRules()">📖 Правила</button>
+    </div>
+
+    <button class="button main-btn" onclick="giveUp()">🏳️ Сдаться</button>
+    <button class="button main-btn big-btn" id="new-game-btn" onclick="startGame()">▶️ Играть</button>
+  </div>
+</div>
+
+
+
+<div id="pauseOverlay" class="pause-overlay">
+  <div class="modal-content">
+    <h3>Игра на паузе ☕</h3>
+    <button class="button main-btn" onclick="togglePause()">▶️ Продолжить</button>
+  </div>
+</div>
+
+<div id="gameOverModal" class="modal">
+  <div class="modal-content">
+    <h3>Игра окончена!</h3>
+    <p>Вы допустили слишком много ошибок </p>
+    <button class="button" onclick="restartGame()">Начать заново</button>
+
+  </div>
+</div>
+
+<div id="victoryModal" class="modal">
+  <div class="modal-content">
+    <h3>🎉 Поздравляем! 🎉</h3>
+    <p>Вы успешно решили судоку!</p>
+    <p>Ваше время: <strong id="victory-time">00:00</strong></p>
+    <button class="button" onclick="closeVictoryModal(); generateSudoku()">Новая игра</button>
+  </div>
+</div>
+
+<div id="rulesModal" class="modal">
+  <div class="modal-content rules-content">
+    <h3>📖 Правила игры</h3>
+    <p><strong>Цель:</strong> заполнить пустые клетки цифрами (от 1 до 9 в классическом режиме) так, чтобы в каждой строке, столбце и малом квадрате цифра встречалась ровно один раз.</p>
+    <p><em>💡 Подсказка: для перемещения по полю можно использовать стрелки на клавиатуре! Кнопка enter перенесет Вас на следующую клетку, а tab на целую следующую строку!</em></p>
+    
+    <h4>Инструменты:</h4>
+    <ul>
+      <li><strong>✏️ Карандаш:</strong> позволяет вписывать несколько цифр-заметок в одну клетку.</li>
+      <li><strong>⌫ Стереть:</strong> очищает выбранную клетку (или используйте Backspace/Delete).</li>
+      <li><strong>💡 Подсказка:</strong> вписывает правильную цифру в выбранную клетку.</li>
+      <li><strong>🔢 Счетчик цифр:</strong> под полем показывает, сколько раз каждую цифру еще нужно вписать. Если цифра стала серой — Вы собрали их все!</li>
+    </ul>
+
+    <h4>Режимы игры:</h4>
+    <ul>
+      <li><strong>Быстрый:</strong> 6*6,поле заполнено примерно на 40%.</li>
+      <li><strong>Легкий:</strong> 9*9, поле заполнено примерно на 50%. </li>
+      <li><strong>Средний:</strong> 9*9, поле заполнено примерно на 30-40%. </li>
+      <li><strong>Сложный:</strong> 9*9, поле заполнено примерно на 20-30%.</li>
+      <li><strong>Экстрим:</strong> 16*16, поле заполнено примерно на 50%. </li>
+      <li><strong>Крайний экстрим:</strong> 16*16, поле заполнено примерно на 30-40%. </li>
+    </ul>
+
+    <h4>Режимы проверки ошибок:</h4>
+    <ul>
+      <li><strong>Анти-угадывание:</strong> Ошибка засчитывается сразу, если цифра не совпадает с решением компьютера.</li>
+      <li><strong>Бумажный:</strong> Игра ругается только тогда, когда цифра конфликтует с другой такой же в линии или квадрате (как при игре на бумаге).</li>
+    </ul>
+
+    <button class="button" onclick="closeRules()">Понятно, в бой!</button>
+  </div>
+</div>
+
+<div id="giveUpModal" class="modal">
+  <div class="modal-content">
+    <h3>Вы сдались! 🏳️</h3>
+    <p>Не расстраивайтесь, в следующий раз обязательно получится </p>
+    <button class="button main-btn" onclick="closeGiveUpModal()">Закрыть</button>
+  </div>
+</div>
+
+</body>
+</html>

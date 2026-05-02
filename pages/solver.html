@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Решатель Судоку</title>
+  <link rel="stylesheet" href="../style/style.css">
+  <link rel="stylesheet" href="../style/dark-style.css">
+</head>
+<body>
+
+  <div class="top-left-nav">
+    <a href="../index.html" class="button">🎮 Игра</a>
+    <a href="solver.html" class="button active-tool">🤖 Решатель</a>
+  </div>
+
+  <button class="button theme-btn" id="theme-btn" onclick="toggleTheme()">🌙 Темная тема</button>
+
+  <h2>Судоку</h2>
+  
+  <p class="mistakes-display solver-desc">
+    Впишите известные цифры из газеты или другого сайта, <br>и компьютер моментально найдет решение!
+  </p>
+
+  <div id="solver-grid" class="grid"></div>
+
+  <div class="tools-panel">
+    <button class="button main-btn" onclick="solveCustomSudoku()">⚡ Найти решение</button>
+    <button class="button main-btn" onclick="clearSolver()">🧹 Очистить поле</button>
+  </div>
+
+  <script src="../js/solver.js"></script>
+  <script src="../js/solver_app.js"></script>
+
+  <div id="alertModal" class="modal">
+    <div class="modal-content">
+      <h3 id="alert-title">Внимание</h3>
+      <p id="alert-text">Текст ошибки</p>
+      <button class="button main-btn" onclick="closeAlertModal()">Понятно</button>
+    </div>
+  </div>
+  
+</body>
+</html>
